@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LMM — Linda Mwananchi Movement Election Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0B1D3A; --navy2:#132E57; --blue:#1D5BD8; --blue-light:#E8F0FE;
+  --red:#D7263D; --green:#0E9F6E; --gold:#C9A227;
+  --bg:#F4F6FB; --card:#FFFFFF; --muted:#64748B; --border:#E2E8F0;
+  --radius:16px; --shadow:0 10px 30px rgba(11,29,58,.08);
+}
+*{box-sizing:border-box} body{margin:0;font-family:Lato,system-ui,sans-serif;background:var(--bg);color:var(--navy)}
+h1,h2,h3{font-family:Lato,system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+a{text-decoration:none;color:inherit}
+.container{max-width:1150px;margin:0 auto;padding:0 20px}
+/* OFFICIAL LETTERHEAD */
+.gov-strip{background:#fff;color:var(--navy);border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#000 33%,#BB0000 33%,#BB0000 66%,#006600 66%) 1;display:flex;align-items:center;gap:12px;padding:8px 0;font-size:13px}
+.gov-strip img{width:44px;height:44px;object-fit:contain}
+.gov-strip b{font-size:13px;letter-spacing:.02em}
+.gov-strip small{color:var(--muted);display:block;line-height:1.3}
+/* HEADER */
+header{position:sticky;top:0;z-index:50;background:rgba(11,29,58,.96);backdrop-filter:blur(10px);color:#fff;border-bottom:1px solid rgba(255,255,255,.12)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px}
+.logo-name{font-family:Lato,system-ui,sans-serif;font-size:25px;font-weight:900;letter-spacing:.06em}
+.logo-tagline{font-family:Lato,system-ui,sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.logo-mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--red));display:grid;place-items:center;font-size:20px}
+.nav-links{display:flex;gap:6px}
+.nav-links button{background:transparent;border:0;color:#CBD5E1;padding:10px 14px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer}
+.nav-links button.active,.nav-links button:hover{background:#fff;color:var(--navy)}
+.btn{border:0;border-radius:12px;padding:13px 20px;font-weight:700;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:.2s}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:#1749ad;transform:translateY(-1px)}
+.btn-red{background:var(--red);color:#fff}.btn-gold{background:var(--gold);color:#0B1D3A}
+.btn-ghost{background:#fff;border:1px solid var(--border);color:var(--navy)}
+.btn-dark{background:var(--navy);color:#fff}
+.mobile-toggle{display:none}
+/* HERO */
+.hero{background:radial-gradient(900px 400px at 20% 0%,#1D5BD8 0%,transparent 60%),radial-gradient(700px 400px at 90% 20%,#D7263D55 0%,transparent 60%),var(--navy);color:#fff;padding:56px 0 40px}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:7px 12px;border-radius:100px;font-size:13px;font-weight:700}
+.hero h1{font-size:52px;line-height:.95;margin:16px 0}
+.hero h1 span{color:var(--gold)}
+.hero p{color:#CBD5E1;font-size:17px;line-height:1.6}
+.hero-actions{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}
+.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px}
+.stat b{font-size:22px;display:block}.stat span{font-size:13px;color:#CBD5E1}
+.countdown-card{background:#fff;color:var(--navy);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.count-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.count{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center}
+.count b{font-size:24px;display:block}.count span{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase}
+/* SECTIONS */
+section.page{display:none;padding:30px 0 60px} section.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.section-title{display:flex;align-items:end;justify-content:space-between;margin:6px 0 16px}
+.section-title p{color:var(--muted);margin:6px 0 0}
+label{font-size:13px;font-weight:700;color:var(--navy2);display:block;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:12px;font-size:15px;font-family:inherit;background:#fff}
+input:focus,select:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.candidate{display:flex;gap:14px;align-items:center;border:1.5px solid var(--border);border-radius:14px;padding:14px;margin-top:12px;transition:.15s}
+.candidate:hover{border-color:var(--blue);background:var(--blue-light)}
+.candidate.selected{border-color:var(--blue);background:var(--blue-light);box-shadow:0 0 0 2px var(--blue)}
+.avatar{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;flex-shrink:0}
+.candidate-photo{width:108px;height:120px;object-fit:cover;object-position:center 25%;border-radius:14px;flex-shrink:0}
+.ballot-photo{width:56px;height:56px;object-fit:cover;object-position:center 25%;border-radius:50%;flex-shrink:0}
+.party{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;padding:4px 10px;border-radius:100px;display:inline-block;margin-top:6px}
+.vote-radio{margin-left:auto;width:22px;height:22px;accent-color:var(--blue)}
+.alert{padding:13px 15px;border-radius:12px;font-size:14px;font-weight:600;margin-top:14px}
+.alert.ok{background:#DEF7EC;color:#03543F;border:1px solid #84E1B6}
+.alert.err{background:#FCE8E9;color:#9B1C1C;border:1px solid #F8B4B4}
+.alert.info{background:var(--blue-light);color:var(--navy2);border:1px solid #B4C6FF}
+.kpi{display:flex;gap:12px;flex-wrap:wrap}
+.kpi .card{flex:1;min-width:180px}
+.timeline{position:relative;margin-top:10px;padding-left:26px;border-left:3px solid var(--border)}
+.t-item{position:relative;padding:0 0 22px 10px}.t-item::before{content:'';position:absolute;left:-35px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 3px var(--blue)}
+.t-item.done::before{background:var(--green);box-shadow:0 0 0 3px var(--green)}
+.t-item small{font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.06em}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+th,td{padding:11px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{background:var(--navy);color:#fff} tr:nth-child(even) td{background:#F8FAFC}
+footer{background:var(--navy);color:#94A3B8;padding:28px 0;margin-top:20px;font-size:14px}
+.steps{display:flex;gap:8px;margin:14px 0}.step{flex:1;text-align:center;font-size:12px;font-weight:800;color:var(--muted)}.step i{display:block;height:6px;border-radius:100px;background:#E2E8F0;margin-bottom:6px}.step.on{color:var(--blue)}.step.on i{background:var(--blue)}.step.done{color:var(--green)}.step.done i{background:var(--green)}
+.id-slip{background:linear-gradient(135deg,#0B1D3A,#1D5BD8);color:#fff;border-radius:16px;padding:18px;margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.id-slip code{font-size:22px;font-weight:800;letter-spacing:.08em;background:rgba(255,255,255,.15);padding:8px 14px;border-radius:10px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{border:1px solid var(--border);background:#fff;padding:9px 14px;border-radius:100px;font-weight:700;cursor:pointer}
+.tabs button.on{background:var(--navy);color:#fff}
+.form34a-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.form34a-preview{margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:#F8FAFC}
+.form34a-preview img{max-width:100%;max-height:220px;border-radius:8px}
+.live-pulse{display:inline-flex;align-items:center;gap:8px;color:#fff;background:var(--green);border-radius:100px;padding:7px 12px;font-size:12px;font-weight:800}
+.live-pulse i{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.2s infinite}
+.tally-row{display:grid;grid-template-columns:minmax(150px,1.4fr) 90px 100px 1fr;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.tally-row:last-child{border-bottom:0}
+.tally-station{font-size:13px;color:var(--muted)}
+.scan-thumb{width:92px;height:62px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:pointer}
+.kenya-map{height:680px;border-radius:14px;border:1px solid var(--border);z-index:1;background:#EAF3F8}
+.map-controls{display:grid;grid-template-columns:repeat(3,minmax(150px,1fr)) auto;gap:12px;align-items:end}
+.map-legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:12px}
+.map-legend span{display:flex;align-items:center;gap:6px}
+.map-swatch{display:inline-block;width:14px;height:14px;border:1px solid #64748B;border-radius:3px}
+@media(max-width:700px){.map-controls{grid-template-columns:1fr 1fr}.kenya-map{height:520px}}
+@media(max-width:900px){.hero-grid,.grid2,.grid3{grid-template-columns:1fr}.hero h1{font-size:38px}.nav-links{display:none}.nav-links.open{display:flex;position:absolute;top:68px;left:0;right:0;background:var(--navy);flex-direction:column;padding:12px}.mobile-toggle{display:block;background:#fff;border:0;border-radius:10px;padding:9px 12px;font-weight:800;cursor:pointer}}
+</style>
+</head>
+<body>
+
+<div class="gov-strip"><div class="container" style="display:flex;align-items:center;gap:12px">
+<img src="lmm-logo.jpeg" alt="Linda Mwananchi Movement Logo" style="width:82px;height:52px;object-fit:contain;flex-shrink:0;background:#fff;border-radius:8px">
+<div><b class="logo-name" style="font-size:18px">LINDA MWANANCHI MOVEMENT</b><small class="logo-tagline">Linda Mwananchi Movement • 2027 Election Portal</small></div>
+</div></div>
+<header>
+<div class="container nav">
+<div class="logo"><img src="lmm-logo.jpeg" alt="LMM" style="width:52px;height:52px;object-fit:contain;border-radius:10px;background:#fff"><div><span class="logo-name">LMM</span><br><span class="logo-tagline">Linda Mwananchi Movement</span></div></div>
+<button class="mobile-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰ Menu</button>
+<nav class="nav-links" id="navLinks">
+<button data-page="home" class="active">Home</button>
+<button data-page="register">Register</button>
+<button data-page="vote">Vote</button>
+<button data-page="results">Results</button>
+<button data-page="map">Maps</button>
+<button data-page="tally">Live Tally</button>
+<button data-page="candidates">Candidates</button>
+<button data-page="admin">Admin</button>
+</nav>
+</div>
+</header>
+
+<!-- HOME -->
+<section class="page active" id="page-home">
+<div class="hero"><div class="container hero-grid">
+<div>
+<div class="badge">● LMM Election Portal — Development Build</div>
+<h1>One Nation.<br>One Vote. <span>Your Voice.</span></h1>
+<p>Submit a pending registration request and view administrator-uploaded Form 34A returns. This development portal does not verify voter eligibility, cast online ballots, or publish official final results.</p>
+<div class="hero-actions">
+<button class="btn btn-red" onclick="go('register')">📝 Register to Vote</button>
+<button class="btn btn-gold" onclick="go('vote')">🗳️ Cast Your Vote</button>
+<button class="btn" style="background:#fff;color:var(--navy)" onclick="go('results')">📊 Live Results</button>
+</div>
+<div class="stats">
+<div class="stat"><b id="statVoters">0</b><span>Verified Voters</span></div>
+<div class="stat"><b id="statVotes">0</b><span>Online Ballots Cast</span></div>
+<div class="stat"><b id="statTurnout">Disabled</b><span>Online Voting</span></div>
+</div>
+</div>
+<div class="countdown-card">
+<h3 style="font-size:22px">⏳ Election Countdown</h3>
+<div id="pollStatus" style="margin:8px 0;font-weight:800;font-size:14px"></div>
+<div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:8px">
+<p style="margin:0;font-size:14px">🟢 <b>Polls open:</b> 10 Aug 2027, 6:00 AM EAT</p>
+<div class="count-grid">
+<div class="count"><b id="opD">0</b><span>Days</span></div>
+<div class="count"><b id="opH">0</b><span>Hours</span></div>
+<div class="count"><b id="opM">0</b><span>Mins</span></div>
+<div class="count"><b id="opS">0</b><span>Secs</span></div>
+</div>
+</div>
+<div style="background:#0B1D3A;color:#fff;border-radius:14px;padding:12px;margin-top:10px">
+<p style="margin:0;font-size:14px">🔴 <b>Polls close:</b> 10 Aug 2027, 6:00 PM EAT</p>
+<div class="count-grid">
+<div class="count" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2)"><b id="cdD" style="color:#fff">0</b><span style="color:#CBD5E1">Days</span></div>
+<div class="count" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2)"><b id="cdH" style="color:#fff">0</b><span style="color:#CBD5E1">Hours</span></div>
+<div class="count" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2)"><b id="cdM" style="color:#fff">0</b><span style="color:#CBD5E1">Mins</span></div>
+<div class="count" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2)"><b id="cdS" style="color:#fff">0</b><span style="color:#CBD5E1">Secs</span></div>
+</div>
+</div>
+<div class="alert info">Results are aggregated from administrator-uploaded Form 34A returns. Registration remains pending, and this portal does not verify voters or cast ballots online.</div>
+<button class="btn btn-dark" style="width:100%;justify-content:center;margin-top:12px" onclick="go('candidates')">Meet the Candidates →</button>
+</div>
+</div></div>
+
+<div class="container" style="margin-top:22px">
+<div class="grid3">
+<div class="card"><h3>🪪 1. Submit registration</h3><p style="color:var(--muted)">Send a registration request for a future verification workflow. Submission does not confer voter eligibility.</p></div>
+<div class="card"><h3>🗳️ 2. Vote in person</h3><p style="color:var(--muted)">Online ballot casting is disabled. Follow official election instructions to vote.</p></div>
+<div class="card"><h3>📊 3. Track returns</h3><p style="color:var(--muted)">View submitted Form 34A returns and rejected-vote totals.</p></div>
+</div>
+<div class="card" style="margin-top:18px">
+<div class="section-title"><div><h2>Election Timeline</h2><p>Key dates for the 10th Aug 2027 General Election</p></div></div>
+<div class="timeline">
+<div class="t-item"><small>Schedule to be confirmed</small><br><b>Voter registration & verification</b><br><span style="color:var(--muted)">Official registration and verification details are not configured in this portal.</span></div>
+<div class="t-item"><small>Schedule to be confirmed</small><br><b>Candidate nomination</b><br><span style="color:var(--muted)">Candidate information here is not an official IEBC nomination record.</span></div>
+<div class="t-item"><small>Election schedule to be confirmed</small><br><b>Polling information</b><br><span style="color:var(--muted)">This portal does not provide online voting; follow official election guidance.</span></div>
+<div class="t-item"><small>Schedule to be confirmed</small><br><b>Results reporting</b><br><span style="color:var(--muted)">This portal displays submitted returns and is not an official results authority.</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- REGISTER -->
+<section class="page" id="page-register">
+<div class="container grid2">
+<div class="card">
+<div class="section-title"><div><h2>Registration Submission</h2><p>Submissions remain pending until official verification is configured.</p></div></div>
+<div class="alert info"><b>Important:</b> This form does not issue a voter ID or confer voter eligibility. No SMS, OCR, biometric, or face verification is performed. No document image, OCR text, biometric, or face data is sent to the server. National ID is sent for keyed hashing; the raw ID is not stored. Phone verification is not configured.</div>
+<div id="regStep1">
+<label>Full Name</label><input id="rName" placeholder="e.g. Amina Wanjiku Mwangi">
+<div class="grid2">
+<div><label>Date of Birth</label><input type="date" id="rDob"></div>
+<div><label>National ID / Passport</label><input id="rNid" placeholder="e.g. 34567890"></div>
+</div>
+<div class="grid3">
+<div><label>County (2022 list)</label><select id="rCounty"></select></div>
+<div><label>Constituency (2022 list)</label><select id="rConst"></select></div>
+<div><label>Ward (2022 list)</label><select id="rWard"></select></div>
+</div>
+<label>Polling Centre (2022 historical list)</label><select id="rCentre"></select>
+<small style="color:var(--muted)">Historical 2022 list, described by its source as IEBC-derived: 27,240 centres. 99 records are inferred; three ward codes have unresolved names; prison and diaspora entries are excluded. This does not confirm 2027 assignments. <a href="https://github.com/youngnationagenda/Votecapsule/tree/main/packages/database/migrations/nec" target="_blank" rel="noopener">View source</a>.</small>
+<label>Phone Number</label><input id="rPhone" autocomplete="tel" placeholder="e.g. 0712 345 678">
+<button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:18px" onclick="registerVoter()" id="registrationSubmit">Submit registration (pending verification)</button>
+<div id="regMsg"></div>
+</div>
+<div id="idSlip"></div>
+</div>
+<div>
+<div class="card">
+<h3>Verification status</h3>
+<ul style="color:var(--muted);line-height:1.9;font-size:15px">
+<li>Identity provider: not configured</li>
+<li>SMS verification provider: not configured</li>
+<li>Biometric or face data: not collected</li>
+<li>Registration status: pending verification</li>
+<li>Online ballot casting: disabled</li>
+</ul>
+<div class="alert info">This page does not determine official voter eligibility. Follow official election guidance.</div>
+</div>
+<div class="card" style="margin-top:16px"><h3>📋 Registration Status</h3><div id="recentVoters" style="font-size:14px;color:var(--muted)">Registration submissions are not yet verified.</div></div>
+</div>
+</div>
+</section>
+
+<!-- VOTE -->
+<section class="page" id="page-vote">
+<div class="container" style="max-width:760px">
+<div class="card" id="verifyCard">
+<h2>Secure Ballot Access</h2><p style="color:var(--muted)">Enter your Voter ID to unlock your ballot. Each ID can vote once.</p>
+<label>Your Voter ID (e.g. VTR-ABC123)</label>
+<input id="vId" placeholder="VTR-XXXXXX">
+<button class="btn btn-dark" style="width:100%;justify-content:center;margin-top:14px" onclick="verifyVoter()">Unlock Ballot 🔓</button>
+<div id="verifyMsg"></div>
+<div class="alert info">Registration does not currently issue an approved voter ID. <a href="#" onclick="go('register');return false" style="font-weight:800;color:var(--blue)">Submit registration →</a> &nbsp;|&nbsp; Online ballot casting is disabled.</div>
+</div>
+</div>
+</section>
+
+<!-- RESULTS -->
+<section class="page" id="page-results">
+<div class="container">
+<div class="kpi">
+<div class="card"><small style="font-weight:800;color:var(--muted)">VERIFIED VOTERS</small><h2 id="kVoters" style="font-size:34px">0</h2></div>
+<div class="card"><small style="font-weight:800;color:var(--muted)">ONLINE BALLOTS CAST</small><h2 id="kVotes" style="font-size:34px">0</h2></div>
+<div class="card"><small style="font-weight:800;color:var(--muted)">ONLINE VOTING</small><h2 id="kTurnout" style="font-size:26px">Disabled</h2></div>
+</div>
+<div class="grid2" style="margin-top:16px">
+<div class="card"><h3>🏛️ Presidential Race</h3><canvas id="chPres" height="220"></canvas><div id="presTable"></div></div>
+<div class="card"><h3>🥧 Vote Share</h3><canvas id="chPie" height="220"></canvas>
+<div class="alert info" id="leadingNote">No votes yet — be the first to vote!</div>
+</div>
+</div>
+<div class="card" style="margin-top:16px"><h3>📍 County Form 34A Reporting</h3><div id="countyBars"></div></div>
+<div class="card" style="margin-top:16px"><h3>📋 Published Form 34A Results</h3><div id="form34Results"></div></div>
+</div>
+</section>
+
+<!-- KENYA MAP -->
+<section class="page" id="page-map">
+<div class="container">
+<div class="section-title"><div><h2>Interactive Kenya Administrative Map</h2><p>Explore county, constituency and ward boundaries. Click a map area or use the selectors to drill down.</p></div>
+<button class="btn btn-ghost" onclick="resetKenyaMap()">🇰🇪 Show all Kenya</button></div>
+<div class="card">
+<div class="map-controls">
+<div><label for="mapCounty">County</label><select id="mapCounty" onchange="onMapCountyChange()"><option value="">All counties</option></select></div>
+<div><label for="mapConstituency">Constituency</label><select id="mapConstituency" onchange="onMapConstituencyChange()" disabled><option value="">All constituencies</option></select></div>
+<div><label for="mapWard">Ward</label><select id="mapWard" onchange="onMapWardChange()" disabled><option value="">All wards</option></select></div>
+<div><button class="btn btn-dark" onclick="zoomToMapSelection()">Zoom to selection</button></div>
+</div>
+<div id="kenyaMapStatus" class="alert info" style="margin-top:14px">Loading Kenya ward boundaries…</div>
+<div id="kenyaMap" class="kenya-map" aria-label="Interactive map of Kenyan counties, constituencies and wards"></div>
+<div class="map-legend">
+<span><i class="map-swatch" style="background:#E2E8F0"></i>No Form 34A submitted</span>
+<span><i class="map-swatch" style="background:#93C5FD"></i>Some station returns</span>
+<span><i class="map-swatch" style="background:#1D5BD8"></i>Returns received</span>
+</div>
+<div id="mapLocationDetail" class="alert info">Select a county, constituency or ward to view its published Form 34A returns.</div>
+<small style="color:var(--muted)">Boundary data: <a href="https://github.com/benaboki/Kenya-County-Assembly-Boundaries" target="_blank" rel="noopener">Kenya County Assembly Boundaries</a> by Benedict Aboki Omare &amp; George Omare (2017), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; map tiles © OpenStreetMap contributors.</small>
+</div>
+</div>
+</section>
+
+<!-- LIVE TALLY -->
+<section class="page" id="page-tally">
+<div class="container">
+<div class="section-title">
+<div><div class="live-pulse"><i></i> LIVE FORM 34A TALLY</div><h2 style="margin-top:10px">Polling Station Returns</h2><p>Totals entered by administrators alongside uploaded scans. This portal does not verify scan authenticity or publish official final results.</p></div>
+<button class="btn btn-ghost" onclick="renderLiveTally()">↻ Refresh Tally</button>
+</div>
+<div class="kpi">
+<div class="card"><small style="font-weight:800;color:var(--muted)">FORM 34A RECEIVED</small><h2 id="ltForms" style="font-size:34px">0</h2></div>
+<div class="card"><small style="font-weight:800;color:var(--muted)">VALID VOTES</small><h2 id="ltValid" style="font-size:34px">0</h2></div>
+<div class="card"><small style="font-weight:800;color:var(--muted)">REJECTED VOTES</small><h2 id="ltRejected" style="font-size:34px">0</h2></div>
+<div class="card"><small style="font-weight:800;color:var(--muted)">REGISTERED VOTERS</small><h2 id="ltRegistered" style="font-size:34px">0</h2></div>
+<div class="card"><small style="font-weight:800;color:var(--muted)">COUNTIES REPORTING</small><h2 id="ltCounties" style="font-size:34px">0</h2></div>
+</div>
+<div class="alert info" style="margin-top:12px">Rejected votes are reported separately and are not included in valid candidate totals.</div>
+<div class="grid2" style="margin-top:16px">
+<div class="card"><h3>🏛️ Live Presidential Totals</h3><canvas id="ltChart" height="250"></canvas><div id="ltCandidateTable"></div></div>
+<div class="card"><h3>📍 Reporting Progress</h3><div id="ltCountyProgress"></div></div>
+</div>
+<div class="card" style="margin-top:16px">
+<div class="section-title"><div><h3>📋 Submitted Form 34A Stations</h3><p id="ltLastUpdate">Waiting for submissions</p></div>
+<input id="ltSearch" placeholder="Search county, constituency, ward or station" oninput="renderLiveTally()" style="max-width:340px"></div>
+<div id="ltStations"></div>
+</div>
+</div>
+</section>
+
+<!-- CANDIDATES -->
+<section class="page" id="page-candidates">
+<div class="container">
+<div class="section-title"><div><h2>Meet the Candidates</h2><p>Presidential candidates listed on the LMM portal</p></div></div>
+<div class="grid2" id="candGrid"></div>
+</div>
+</section>
+
+<!-- ADMIN -->
+<section class="page" id="page-admin">
+<div class="container" style="max-width:900px">
+<div class="card" id="adminLogin">
+<h2>🔐 Election Admin</h2><p style="color:var(--muted)">Sign-in is restricted to authorized administrators.</p>
+<label for="adminPass">Admin Password</label><input type="password" id="adminPass" autocomplete="current-password" placeholder="Enter admin password">
+<button class="btn btn-dark" id="adminLoginButton" style="margin-top:14px" onclick="signInAdmin()">Sign in</button>
+<div id="adminMsg"></div>
+</div>
+<div id="adminPanel" style="display:none">
+<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn btn-ghost" onclick="adminLogout()">Sign out</button></div>
+<div id="adminLogoutStatus"></div>
+<div class="grid3">
+<div class="card"><small>REGISTRATIONS</small><h2 id="aVoters">0</h2></div>
+<div class="card"><small>PENDING VERIFICATION</small><h2 id="aPending">0</h2></div>
+<div class="card"><small>FORM 34A RETURNS</small><h2 id="aForms">0</h2></div>
+</div>
+<div class="card" style="margin-top:16px">
+<div class="tabs"><button class="on" onclick="adminTab('voters',this)">Registration queue</button><button onclick="adminTab('forms',this)">📋 Form 34A Upload</button><button onclick="adminTab('log',this)">Audit log</button></div>
+<div id="adminVoterTools">
+<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+<input id="adminSearch" placeholder="🔍 Search name or polling location…" oninput="adminTab('voters')" style="flex:1;min-width:220px">
+<button class="btn btn-ghost" onclick="adminTab('voters')">Refresh queue</button>
+</div>
+<div id="adminTableWrap" style="overflow:auto"></div>
+</div>
+<div class="card" id="form34AdminPanel" style="display:none;margin-top:16px;background:#F8FAFF">
+<div class="section-title"><div><h3>📋 Presidential Form 34A Upload</h3><p>Upload a scan and enter its polling-station counts. Scan authenticity is not verified by this software.</p></div></div>
+<div class="form34a-grid">
+<div><label>County (2022 list)</label><select id="form34County"></select></div>
+<div><label>Constituency (2022 list)</label><select id="form34Const"></select></div>
+<div><label>Ward (2022 list)</label><select id="form34Ward"></select></div>
+</div>
+<small style="color:var(--muted)">Historical 2022 list, described by its source as IEBC-derived: 27,240 centres. 99 records are inferred; three ward codes have unresolved names; prison and diaspora entries are excluded. This does not confirm 2027 assignments. <a href="https://github.com/youngnationagenda/Votecapsule/tree/main/packages/database/migrations/nec" target="_blank" rel="noopener">View source</a>.</small>
+<div class="grid2">
+<div><label>Polling Centre</label><select id="form34Centre"></select></div>
+<div><label>Polling Station / Stream on Form 34A</label><input id="form34Station" placeholder="e.g. BOMU PRIMARY SCHOOL Stream 1"></div>
+</div>
+<label>Form 34A Serial / Reference Number</label><input id="form34Serial" placeholder="e.g. 34A/001/2027">
+<div class="grid2">
+<div><label>Registered Voters</label><input id="form34Registered" type="number" min="0" placeholder="0"></div>
+<div><label>Ballot Papers Issued</label><input id="form34Issued" type="number" min="0" placeholder="0"></div>
+<div><label>Valid Votes</label><input id="form34Valid" type="number" min="0" placeholder="0"></div>
+<div><label>Rejected Votes</label><input id="form34Rejected" type="number" min="0" step="1" placeholder="0"></div>
+</div>
+<div class="grid2" id="form34Candidates"></div>
+<label>Form 34A Image or PDF *</label>
+<div class="doc-zone" id="form34Zone" onclick="document.getElementById('form34File').click()">
+<b>Upload scanned Form 34A</b><br><small style="color:var(--muted)">JPEG, PNG or PDF • Maximum 4MB • stored in private R2</small>
+<input type="file" id="form34File" accept="image/jpeg,image/png,application/pdf" style="display:none" onchange="handleForm34File(this)">
+</div>
+<div id="form34Preview"></div>
+<button id="form34SaveButton" class="btn btn-dark" style="width:100%;justify-content:center;margin-top:14px" onclick="saveForm34A()">Submit & Publish Form 34A Results</button>
+<div id="form34Msg"></div>
+<div id="form34List" style="margin-top:14px"></div>
+</div>
+<div class="alert info" style="margin-top:12px">Online voter verification and ballot casting remain disabled until a real verification provider and secret-ballot controls are configured. Registration queue entries are pending only; no manual approval is available.</div>
+</div>
+</div>
+</div>
+</section>
+
+<footer><div class="container" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span><b style="color:#fff;font-family:Lato,system-ui,sans-serif;font-weight:900;letter-spacing:.04em">LMM</b> <b style="font-family:Lato,system-ui,sans-serif;font-weight:700">Linda Mwananchi Movement</b> • Local Worker backend • Online verification and voting are disabled.</span><span>© 2027 Linda Mwananchi Movement</span></div></footer>
+
+<script src="kenya-admin-data.js"></script>
+<script src="kenya-polling-centres-2022.js"></script>
+<script>
+const DB = {
+  voters: [],
+  votes: [],
+  log: [],
+  forms34a: []
+};
+let publicForms=[];
+async function apiRequest(path,options={}){
+  const response=await fetch(path,{credentials:'same-origin',cache:'no-store',...options});
+  let body={};
+  try{body=await response.json();}catch(error){
+    throw new Error('The server returned an invalid response (HTTP '+response.status+').');
+  }
+  if(!response.ok){
+    const failure=new Error(body.error||'Request failed with HTTP '+response.status+'.');
+    failure.status=response.status;
+    throw failure;
+  }
+  return body;
+}
+function escapeHtml(value){
+  return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+
+function fill2022LocationSelect(select,items,placeholder){
+  select.replaceChildren();
+  const prompt=new Option(placeholder,'');
+  prompt.disabled=true;
+  prompt.selected=true;
+  select.add(prompt);
+  items.forEach(item=>select.add(new Option(item.label,item.value)));
+}
+function get2022Centres(prefix){
+  const county=document.getElementById(prefix+'County')?.value;
+  const constituency=document.getElementById(prefix+'Const')?.value;
+  const ward=document.getElementById(prefix+'Ward')?.value;
+  return KENYA_2022_CENTRES_DATA.counties[county]?.[constituency]?.[ward]||[];
+}
+function getSelected2022Location(prefix){
+  const county=document.getElementById(prefix+'County')?.value||'';
+  const constituency=document.getElementById(prefix+'Const')?.value||'';
+  const ward=document.getElementById(prefix+'Ward')?.value||'';
+  const centreCode=document.getElementById(prefix+'Centre')?.value||'';
+  const centre=get2022Centres(prefix).find(item=>item.code===centreCode);
+  return county&&constituency&&ward&&centre
+    ?{county,constituency,ward,centre}
+    :null;
+}
+function init2022LocationSelectors(prefix){
+  const county=document.getElementById(prefix+'County');
+  const constituency=document.getElementById(prefix+'Const');
+  const ward=document.getElementById(prefix+'Ward');
+  const centre=document.getElementById(prefix+'Centre');
+  if(!county||!constituency||!ward||!centre||county.dataset.initialized==='true')return;
+  county.dataset.initialized='true';
+  const counties=KENYA_2022_CENTRES_DATA.counties;
+  const populateCentres=()=>{
+    const centres=get2022Centres(prefix);
+    fill2022LocationSelect(centre,centres.map(item=>({
+      value:item.code,
+      label:item.name+' ('+item.code+')'+(item.inferred?' — INFERRED 2022':'')
+    })),'Select polling centre');
+    if(!centres.length){
+      const empty=new Option('No 2022 centre records listed','');
+      empty.disabled=true;
+      centre.add(empty);
+    }
+  };
+  const populateWards=()=>{
+    const wards=Object.keys(counties[county.value]?.[constituency.value]||{}).sort();
+    fill2022LocationSelect(ward,wards.map(name=>({label:name,value:name})),'Select ward');
+    populateCentres();
+  };
+  const populateConstituencies=()=>{
+    const names=Object.keys(counties[county.value]||{}).sort();
+    fill2022LocationSelect(constituency,names.map(name=>({label:name,value:name})),'Select constituency');
+    populateWards();
+  };
+  fill2022LocationSelect(county,Object.keys(counties).sort().map(name=>({label:name,value:name})),'Select county');
+  fill2022LocationSelect(constituency,[],'Select constituency');
+  fill2022LocationSelect(ward,[],'Select ward');
+  fill2022LocationSelect(centre,[],'Select polling centre');
+  county.addEventListener('change',populateConstituencies);
+  constituency.addEventListener('change',populateWards);
+  ward.addEventListener('change',populateCentres);
+}
+function populateKenyaLocations(){
+  init2022LocationSelectors('r');
+}
+document.addEventListener('DOMContentLoaded',populateKenyaLocations);
+
+let form34FileData=null;
+function setupForm34A(){
+  const county=document.getElementById('form34County');
+  if(!county) return;
+  if(county.dataset.initialized==='true'){renderForm34AList();return;}
+  init2022LocationSelectors('form34');
+  document.getElementById('form34Candidates').innerHTML=PRES.map(p=>
+    '<div><label>'+p.name+' — '+p.party+'</label><input id="form34_'+p.id+'" type="number" min="0" value="0"></div>'
+  ).join('');
+  document.getElementById('form34Centre').addEventListener('change',()=>{
+    const location=getSelected2022Location('form34');
+    const station=document.getElementById('form34Station');
+    if(location&&!station.value.trim())station.value=location.centre.name;
+  });
+  renderForm34AList();
+}
+function handleForm34File(input){
+  const file=input.files?.[0];
+  if(!file) return;
+  if(file.size>4*1024*1024){
+    document.getElementById('form34Msg').innerHTML='<div class="alert err">Maximum file size is 4MB.</div>';
+    input.value='';
+    return;
+  }
+  if(!['image/jpeg','image/png','application/pdf'].includes(file.type)){
+    document.getElementById('form34Msg').innerHTML='<div class="alert err">Upload a JPEG, PNG, or PDF copy of Form 34A.</div>';
+    input.value='';
+    return;
+  }
+  const reader=new FileReader();
+  reader.onload=()=>{
+    form34FileData={name:file.name,type:file.type,data:reader.result,file};
+    document.getElementById('form34Preview').innerHTML=file.type.startsWith('image/')
+      ?'<div class="form34a-preview"><b>Scanned copy:</b><br><img src="'+reader.result+'" alt="Form 34A preview"></div>'
+      :'<div class="form34a-preview"><b>PDF:</b> '+escapeHtml(file.name)+'</div>';
+  };
+  reader.readAsDataURL(file);
+}
+async function saveForm34A(){
+  const m=document.getElementById('form34Msg');
+  const station=document.getElementById('form34Station').value.trim();
+  const serial=document.getElementById('form34Serial').value.trim();
+  const location=getSelected2022Location('form34');
+  if(!location||!station||!serial){m.innerHTML='<div class="alert err">Choose a 2022 polling centre and enter the polling station/stream and Form 34A serial/reference number.</div>';return;}
+  if(!form34FileData){m.innerHTML='<div class="alert err">Upload a scanned image or PDF of Form 34A.</div>';return;}
+  const candidateVotes={};
+  let validSum=0;
+  PRES.forEach(p=>{const value=Math.max(0,parseInt(document.getElementById('form34_'+p.id).value||'0',10)||0);candidateVotes[p.id]=value;validSum+=value;});
+  const registered=parseInt(document.getElementById('form34Registered').value||'0',10)||0;
+  const issued=parseInt(document.getElementById('form34Issued').value||'0',10)||0;
+  const valid=parseInt(document.getElementById('form34Valid').value||'0',10)||0;
+  const rejected=Math.max(0,parseInt(document.getElementById('form34Rejected').value||'0',10)||0);
+  if(valid!==validSum){m.innerHTML='<div class="alert err">Candidate totals ('+validSum+') must equal the valid votes entered ('+valid+').</div>';return;}
+  if(issued>registered){m.innerHTML='<div class="alert err">Ballot papers issued cannot exceed registered voters.</div>';return;}
+  if(valid+rejected>issued){m.innerHTML='<div class="alert err">Valid and rejected votes cannot exceed ballot papers issued.</div>';return;}
+  const form=new FormData();
+  form.set('county',location.county);
+  form.set('constituency',location.constituency);
+  form.set('ward',location.ward);
+  form.set('centre',location.centre.name);
+  form.set('centreCode',location.centre.code);
+  form.set('station',station);
+  form.set('serial',serial);
+  form.set('registered',String(registered));
+  form.set('issued',String(issued));
+  form.set('valid',String(valid));
+  form.set('rejected',String(rejected));
+  form.set('candidateVotes',JSON.stringify(candidateVotes));
+  form.set('file',form34FileData.file,form34FileData.name);
+  const button=document.getElementById('form34SaveButton');
+  button.disabled=true;
+  m.innerHTML='<div class="alert info">Uploading scan to private storage and saving the return…</div>';
+  try{
+    await apiRequest('/api/admin/forms',{method:'POST',body:form});
+    form34FileData=null;
+    document.getElementById('form34File').value='';
+    document.getElementById('form34Preview').innerHTML='';
+    m.innerHTML='<div class="alert ok">Form 34A published and stored in private R2.</div>';
+    await Promise.all([renderForm34AList(),renderResults(),renderLiveTally()]);
+    renderKenyaMap();
+  }catch(error){
+    if(error.status===401){
+      setAdminPanelVisible(false);
+      document.getElementById('adminMsg').innerHTML='<div class="alert err">Your admin session expired. Sign in again.</div>';
+    }
+    m.innerHTML='<div class="alert err">'+escapeHtml(error.message)+'</div>';
+  }finally{
+    button.disabled=false;
+  }
+}
+async function renderForm34AList(){
+  const el=document.getElementById('form34List');
+  if(!el) return;
+  el.innerHTML='<p style="color:var(--muted)">Loading published forms…</p>';
+  try{
+    const result=await apiRequest('/api/admin/forms');
+    const forms=result.forms||[];
+    publicForms=forms;
+    document.getElementById('aForms').textContent=forms.length;
+    el.innerHTML=forms.length?'<h3 style="margin:12px 0">Published Forms</h3>'+forms.slice().reverse().map(f=>
+      '<div class="candidate" style="cursor:default"><div><b>'+escapeHtml(f.serial)+'</b> — '+escapeHtml(f.station)+'<br><small style="color:var(--muted)">'+escapeHtml(f.centre||'—')+' • '+escapeHtml(f.county)+' • '+escapeHtml(f.constituency)+' • '+escapeHtml(f.ward)+' • '+f.valid+' valid votes • '+Number(f.rejected||0)+' rejected votes • '+escapeHtml(new Date(f.submittedAt).toLocaleString())+'</small></div>'+
+      '<button class="btn btn-ghost" style="margin-left:auto" onclick="downloadForm34A(\''+encodeURIComponent(f.id)+'\')">View scan</button></div>'
+    ).join(''):'<p style="color:var(--muted)">No Form 34A submissions yet.</p>';
+  }catch(error){
+    el.innerHTML='<div class="alert err">'+escapeHtml(error.message)+'</div>';
+  }
+}
+function downloadForm34A(id){
+  window.open('/api/admin/forms/'+encodeURIComponent(decodeURIComponent(id))+'/scan','_blank','noopener');
+}
+
+let liveTallyChart=null;
+async function renderLiveTally(){
+  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+  let tally;
+  try{
+    tally=await apiRequest('/api/public/tally');
+  }catch(error){
+    document.getElementById('ltStations').innerHTML='<div class="alert err">'+escapeHtml(error.message)+'</div>';
+    return;
+  }
+  const forms=tally.forms||[];
+  publicForms=forms;
+  set('ltForms',tally.formCount||0);
+  set('ltValid',(tally.validVotes||0).toLocaleString());
+  set('ltRejected',(tally.rejectedVotes||0).toLocaleString());
+  set('ltRegistered',(tally.registeredVoters||0).toLocaleString());
+  set('ltCounties',(tally.counties||[]).length);
+  set('ltLastUpdate',forms.length?'Last submission: '+new Date(forms[forms.length-1].submittedAt).toLocaleString():'Waiting for submissions');
+
+  const counts=tally.candidateTotals||{SIFUNA:0,RUTO:0};
+  const total=PRES.reduce((sum,p)=>sum+counts[p.id],0)||1;
+  document.getElementById('ltCandidateTable').innerHTML='<table><tr><th>Candidate</th><th>Votes</th><th>Share</th></tr>'+PRES.map(p=>{
+    const percent=Math.round(counts[p.id]/total*100);
+    return '<tr><td><b>'+p.name+'</b><br><small>'+p.party+'</small></td><td>'+counts[p.id].toLocaleString()+'</td><td>'+percent+'%<div class="progress"><i style="width:'+percent+'%;background:'+p.color+'"></i></div></td></tr>';
+  }).join('')+'</table>';
+  if(liveTallyChart)liveTallyChart.destroy();
+  const chartCanvas=document.getElementById('ltChart');
+  if(chartCanvas&&typeof Chart!=='undefined'){
+    liveTallyChart=new Chart(chartCanvas,{type:'bar',data:{labels:PRES.map(p=>p.name),datasets:[{data:PRES.map(p=>counts[p.id]),backgroundColor:PRES.map(p=>p.color),borderRadius:8}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,precision:0}}}});
+  }
+
+  const countyStats={};
+  forms.forEach(f=>{
+    countyStats[f.county]=countyStats[f.county]||{stations:0,valid:0};
+    countyStats[f.county].stations++;
+    countyStats[f.county].valid+=Number(f.valid)||0;
+  });
+  document.getElementById('ltCountyProgress').innerHTML=Object.keys(countyStats).length?Object.entries(countyStats).sort((a,b)=>b[1].valid-a[1].valid).map(([county,s])=>{
+    const share=total?Math.round(s.valid/total*100):0;
+    return '<div style="margin-top:12px"><div style="display:flex;justify-content:space-between"><b>'+county+'</b><span style="color:var(--muted)">'+s.valid.toLocaleString()+' votes • '+s.stations+' form(s)</span></div><div class="progress"><i style="width:'+share+'%"></i></div></div>';
+  }).join(''):'<p style="color:var(--muted)">No county returns have been published.</p>';
+
+  const search=(document.getElementById('ltSearch')?.value||'').toLowerCase();
+  const visible=forms.filter(f=>[f.county,f.constituency,f.ward,f.centre,f.station,f.serial].join(' ').toLowerCase().includes(search)).slice().reverse();
+  document.getElementById('ltStations').innerHTML=visible.length?visible.map(f=>{
+    const totals=PRES.map(p=>'<span style="color:'+p.color+'"><b>'+Number(f.candidateVotes?.[p.id]||0)+'</b> '+p.name.split(' ')[0]+'</span>').join(' • ');
+    return '<div class="tally-row"><div><b>'+escapeHtml(f.station)+'</b><div class="tally-station">'+escapeHtml(f.centre||'—')+' • '+escapeHtml(f.county)+' • '+escapeHtml(f.constituency)+' • '+escapeHtml(f.ward)+'</div><small>Form 34A '+escapeHtml(f.serial)+'</small></div><div><b>'+Number(f.valid||0).toLocaleString()+'</b> <small style="color:var(--muted)">valid</small><br><b>'+Number(f.rejected||0).toLocaleString()+'</b> <small style="color:var(--muted)">rejected</small></div><div style="font-size:12px">'+totals+'</div><small>Scan held privately by election administrators</small></div>';
+  }).join(''):'<p style="color:var(--muted)">No matching Form 34A submissions.</p>';
+}
+const kenyaMapState={map:null,layer:null,geojson:null,county:'',constituency:'',ward:''};
+function normalizeMapName(value){return String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+async function initKenyaMap(){
+  const status=document.getElementById('kenyaMapStatus');
+  if(!window.L){status.className='alert err';status.textContent='Map library failed to load. Check your internet connection and reload.';return;}
+  try{
+    const response=await fetch('kenya-ward-boundaries.geojson');
+    if(!response.ok) throw new Error('Boundary file returned HTTP '+response.status);
+    kenyaMapState.geojson=await response.json();
+    kenyaMapState.map=L.map('kenyaMap',{scrollWheelZoom:true}).setView([0.55,37.9],6);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom:18
+    }).addTo(kenyaMapState.map);
+    let apiError='';
+    try{
+      const result=await apiRequest('/api/public/forms');
+      publicForms=result.forms||[];
+    }catch(error){apiError=error.message;}
+    const countySelect=document.getElementById('mapCounty');
+    const counties=[...new Set(kenyaMapState.geojson.features.map(f=>f.properties.county))].sort();
+    countySelect.innerHTML='<option value="">All counties</option>'+counties.map(name=>'<option value="'+name+'">'+name+'</option>').join('');
+    renderKenyaMap();
+    if(apiError){
+      status.className='alert info';
+      status.textContent='Map loaded; published Form 34A totals are unavailable: '+apiError;
+    }else status.style.display='none';
+  }catch(error){
+    status.className='alert err';
+    status.textContent='Could not load Kenya boundary data: '+error.message;
+  }
+}
+function fillMapSelect(select,placeholder,values){
+  select.innerHTML='<option value="">'+placeholder+'</option>'+values.map(value=>'<option value="'+value+'">'+value+'</option>').join('');
+}
+function onMapCountyChange(){
+  const county=document.getElementById('mapCounty').value;
+  kenyaMapState.county=county; kenyaMapState.constituency=''; kenyaMapState.ward='';
+  const features=kenyaMapState.geojson.features.filter(f=>!county||f.properties.county===county);
+  fillMapSelect(document.getElementById('mapConstituency'),'All constituencies',[...new Set(features.map(f=>f.properties.constituency))].sort());
+  document.getElementById('mapConstituency').disabled=!county;
+  fillMapSelect(document.getElementById('mapWard'),'All wards',[]);
+  document.getElementById('mapWard').disabled=true;
+  renderKenyaMap();
+}
+function onMapConstituencyChange(){
+  kenyaMapState.constituency=document.getElementById('mapConstituency').value;
+  kenyaMapState.ward='';
+  const features=kenyaMapState.geojson.features.filter(f=>
+    (!kenyaMapState.county||f.properties.county===kenyaMapState.county)&&
+    (!kenyaMapState.constituency||f.properties.constituency===kenyaMapState.constituency));
+  fillMapSelect(document.getElementById('mapWard'),'All wards',[...new Set(features.map(f=>f.properties.ward))].sort());
+  document.getElementById('mapWard').disabled=!kenyaMapState.constituency;
+  renderKenyaMap();
+}
+function onMapWardChange(){
+  kenyaMapState.ward=document.getElementById('mapWard').value;
+  renderKenyaMap();
+}
+function zoomToMapSelection(){
+  if(!kenyaMapState.map||!kenyaMapState.layer)return;
+  const bounds=kenyaMapState.layer.getBounds();
+  if(bounds.isValid())kenyaMapState.map.fitBounds(bounds,{padding:[16,16],maxZoom:12});
+}
+function resetKenyaMap(){
+  kenyaMapState.county='';kenyaMapState.constituency='';kenyaMapState.ward='';
+  document.getElementById('mapCounty').value='';
+  fillMapSelect(document.getElementById('mapConstituency'),'All constituencies',[]);
+  fillMapSelect(document.getElementById('mapWard'),'All wards',[]);
+  document.getElementById('mapConstituency').disabled=true;
+  document.getElementById('mapWard').disabled=true;
+  renderKenyaMap();
+  if(kenyaMapState.map)kenyaMapState.map.setView([0.55,37.9],6);
+}
+function renderKenyaMap(){
+  if(!kenyaMapState.map||!kenyaMapState.geojson)return;
+  if(kenyaMapState.layer)kenyaMapState.map.removeLayer(kenyaMapState.layer);
+  const forms=publicForms;
+  const featureMatches=(feature)=>{
+    const p=feature.properties;
+    return (!kenyaMapState.county||p.county===kenyaMapState.county)&&
+      (!kenyaMapState.constituency||p.constituency===kenyaMapState.constituency)&&
+      (!kenyaMapState.ward||p.ward===kenyaMapState.ward);
+  };
+  const features=kenyaMapState.geojson.features.filter(featureMatches);
+  kenyaMapState.layer=L.geoJSON({type:'FeatureCollection',features},{
+    style:feature=>{
+      const countyForms=forms.filter(f=>normalizeMapName(f.county)===normalizeMapName(feature.properties.county)).length;
+      const selected=kenyaMapState.ward===feature.properties.ward||
+        (kenyaMapState.constituency&&kenyaMapState.constituency===feature.properties.constituency)||
+        (kenyaMapState.county&&kenyaMapState.county===feature.properties.county);
+      return {color:selected?'#0B1D3A':'#fff',weight:selected?1.5:.65,fillColor:countyForms===0?'#E2E8F0':countyForms<5?'#93C5FD':'#1D5BD8',fillOpacity:.78};
+    },
+    onEachFeature:(feature,layer)=>{
+      const p=feature.properties;
+      const matchedForms=forms.filter(f=>normalizeMapName(f.county)===normalizeMapName(p.county)&&
+        normalizeMapName(f.constituency)===normalizeMapName(p.constituency)&&normalizeMapName(f.ward)===normalizeMapName(p.ward));
+      const valid=matchedForms.reduce((sum,f)=>sum+(Number(f.valid)||0),0);
+      layer.bindTooltip('<b>'+escapeHtml(p.ward)+'</b><br>'+escapeHtml(p.constituency)+', '+escapeHtml(p.county));
+      layer.bindPopup('<b>'+escapeHtml(p.ward)+' Ward</b><br>'+escapeHtml(p.constituency)+' Constituency<br>'+escapeHtml(p.county)+' County<br><br>'+matchedForms.length+' Form 34A return(s)<br>'+valid.toLocaleString()+' valid votes');
+      layer.on({
+        mouseover:event=>event.target.setStyle({weight:2,color:'#0B1D3A',fillOpacity:.95}),
+        mouseout:event=>kenyaMapState.layer.resetStyle(event.target),
+        click:()=>{
+          kenyaMapState.county=p.county;kenyaMapState.constituency=p.constituency;kenyaMapState.ward=p.ward;
+          document.getElementById('mapCounty').value=p.county;
+          fillMapSelect(document.getElementById('mapConstituency'),'All constituencies',[...new Set(kenyaMapState.geojson.features.filter(f=>f.properties.county===p.county).map(f=>f.properties.constituency))].sort());
+          document.getElementById('mapConstituency').disabled=false;
+          document.getElementById('mapConstituency').value=p.constituency;
+          fillMapSelect(document.getElementById('mapWard'),'All wards',[...new Set(kenyaMapState.geojson.features.filter(f=>f.properties.county===p.county&&f.properties.constituency===p.constituency).map(f=>f.properties.ward))].sort());
+          document.getElementById('mapWard').disabled=false;
+          document.getElementById('mapWard').value=p.ward;
+          renderKenyaMap();
+          const detail=matchedForms.length+' Form 34A return(s) • '+valid.toLocaleString()+' valid votes';
+          document.getElementById('mapLocationDetail').innerHTML='<b>'+p.county+' › '+p.constituency+' › '+p.ward+'</b><br>'+detail;
+          zoomToMapSelection();
+        }
+      });
+    }
+  }).addTo(kenyaMapState.map);
+  document.getElementById('mapLocationDetail').textContent=kenyaMapState.county
+    ?'Showing '+kenyaMapState.county+(kenyaMapState.constituency?' › '+kenyaMapState.constituency:'')+(kenyaMapState.ward?' › '+kenyaMapState.ward:'')+' • Click a ward for its Form 34A totals.'
+    :'Showing all 47 counties • Click a ward to drill down and view its published Form 34A returns.';
+  if(kenyaMapState.county||kenyaMapState.constituency||kenyaMapState.ward)zoomToMapSelection();
+  else kenyaMapState.map.setView([0.55,37.9],6);
+}
+setInterval(()=>{
+  if(document.querySelector('#page-tally.active'))renderLiveTally();
+  if(document.querySelector('#page-map.active'))renderLiveTally().then(renderKenyaMap);
+},15000);
+
+const PRES = [
+  {id:'SIFUNA', name:'Edwin Watenya Sifuna', party:'Linda Mwananchi Movement', color:'#1D5BD8', bio:'Presidential candidate for Linda Mwananchi Movement.', photo:'edwin-sifuna.jpeg'},
+  {id:'RUTO', name:'William Ruto', party:'UDA', color:'#C9A227', bio:'Presidential candidate for UDA.', photo:'william-ruto.jpeg'},
+];
+
+let ballot = {president:null, voter:null};
+let charts = {};
+
+// NAV
+document.querySelectorAll('#navLinks button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+function go(p){
+  document.querySelectorAll('#navLinks button').forEach(b=>b.classList.toggle('active', b.dataset.page===p));
+  document.querySelectorAll('section.page').forEach(s=>s.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelector('.nav-links').classList.remove('open');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(p==='results') renderResults();
+  if(p==='map'&&kenyaMapState.map) setTimeout(()=>kenyaMapState.map.invalidateSize(),100);
+  if(p==='tally') renderLiveTally();
+  if(p==='home'||p==='register') renderHome();
+  if(p==='admin') checkAdminSession();
+}
+
+// Registration stays pending until an identity-verification provider is configured.
+async function registerVoter(){
+  const name=document.getElementById('rName').value.trim();
+  const dob=document.getElementById('rDob').value;
+  const nid=document.getElementById('rNid').value.trim();
+  const county=document.getElementById('rCounty').value;
+  const con=document.getElementById('rConst').value.trim();
+  const ward=document.getElementById('rWard')?.value.trim()||'';
+  const location=getSelected2022Location('r');
+  const message=document.getElementById('regMsg');
+  if(!name||!dob||!nid||!con||!ward||!location){message.innerHTML='<div class="alert err">Complete all fields and choose a polling centre.</div>';return;}
+  const phone=document.getElementById('rPhone').value.trim();
+  const button=document.getElementById('registrationSubmit');
+  button.disabled=true;
+  message.innerHTML='<div class="alert info">Submitting registration securely…</div>';
+  try{
+    const result=await apiRequest('/api/voters/register',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        name,
+        dateOfBirth:dob,
+        nationalId:nid,
+        phone,
+        county,
+        constituency:con,
+        ward,
+        pollingCentre:location.centre.name,
+        pollingCentreCode:location.centre.code
+      })
+    });
+    document.getElementById('idSlip').innerHTML='<div class="alert info"><b>Registration received — pending verification.</b><br>No voter ID has been issued, and online voting remains disabled.</div><div class="id-slip"><div><small>REGISTRATION REFERENCE</small><br><code>'+escapeHtml(result.registrationId)+'</code></div></div>';
+    message.textContent='';
+    await renderHome();
+  }catch(error){
+    message.innerHTML='<div class="alert err">'+escapeHtml(error.message)+'</div>';
+  }finally{
+    button.disabled=false;
+  }
+}
+
+// VERIFY + BALLOT
+function initials(n){ return n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+function raceHTML(list, key){
+  return list.map(c=>{
+    const portrait=c.photo
+      ? '<img class="ballot-photo" src="'+c.photo+'" alt="Photo of '+c.name+'">'
+      : '<div class="avatar" style="background:'+c.color+'">'+initials(c.name)+'</div>';
+    return '<div class="candidate" onclick="pick(\''+key+'\',\''+c.id+'\',this)">'+portrait+'<div><b>'+c.name+'</b><br><span class="party" style="background:'+c.color+'">'+c.party+'</span></div><input type="radio" class="vote-radio" name="'+key+'"></div>';
+  }).join('');
+}
+function pick(key,id,el){
+  ballot[key]=id;
+  el.parentElement.querySelectorAll('.candidate').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');
+}
+async function verifyVoter(){
+  const id=document.getElementById('vId').value.trim();
+  const m=document.getElementById('verifyMsg');
+  if(!id){m.innerHTML='<div class="alert info">Online voter verification has not been configured.</div>';return;}
+  try{
+    await apiRequest('/api/voters/verify',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({registrationId:id})
+    });
+    m.innerHTML='<div class="alert info">Online voter verification is unavailable until an approved identity provider is configured.</div>';
+  }catch(error){
+    m.innerHTML='<div class="alert info">'+escapeHtml(error.message)+'</div>';
+  }
+}
+async function castVote(){
+  const m=document.getElementById('voteMsg');
+  try{
+    await apiRequest('/api/votes',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({candidateId:ballot.president})
+    });
+    m.innerHTML='<div class="alert err">Online ballot casting is disabled.</div>';
+  }catch(error){
+    m.innerHTML='<div class="alert info">'+escapeHtml(error.message)+'</div>';
+  }
+}
+
+// HOME / STATS / COUNTDOWN
+async function renderHome(){
+  const set=(id,v)=>{const e=document.getElementById(id); if(e) e.textContent=v;};
+  renderCandidates();
+  try{
+    const summary=await apiRequest('/api/public/summary');
+    set('statVoters',(summary.verifiedVoters||0).toLocaleString());
+    set('statVotes',(summary.ballotsCast||0).toLocaleString());
+    set('statTurnout','Disabled');
+    set('kVoters',(summary.verifiedVoters||0).toLocaleString());
+    set('kVotes',(summary.ballotsCast||0).toLocaleString());
+    set('kTurnout','Disabled');
+    set('aVoters',(summary.registrations||0).toLocaleString());
+    set('aVotes',(summary.ballotsCast||0).toLocaleString());
+    const bar=document.getElementById('turnoutBar'); if(bar)bar.style.width='0%';
+    document.getElementById('recentVoters').textContent='Registration records are private to administrators. Submitted registrations are not yet verified.';
+  }catch(error){
+    document.getElementById('recentVoters').textContent='Server data is unavailable: '+error.message;
+  }
+  const demo=document.getElementById('demoId');
+  if(demo)demo.textContent='Online voting disabled';
+}
+function tick(){
+  const now=Date.now();
+  const open=new Date('2027-08-10T06:00:00+03:00').getTime();
+  const end=new Date('2027-08-10T18:00:00+03:00').getTime();
+  let dOpen=open-now; if(dOpen<0)dOpen=0;
+  let dClose=end-now; if(dClose<0)dClose=0;
+  const set=(id,v)=>{const e=document.getElementById(id); if(e)e.textContent=v;};
+  set('opD',Math.floor(dOpen/864e5)); set('opH',Math.floor(dOpen/36e5)%24); set('opM',Math.floor(dOpen/6e4)%60); set('opS',Math.floor(dOpen/1e3)%60);
+  set('cdD',Math.floor(dClose/864e5)); set('cdH',Math.floor(dClose/36e5)%24); set('cdM',Math.floor(dClose/6e4)%60); set('cdS',Math.floor(dClose/1e3)%60);
+  const st=document.getElementById('pollStatus');
+  if(st){
+    if(now<open) st.innerHTML='📅 Polling stations are scheduled to open in <b>'+Math.floor(dOpen/864e5)+'d '+ (Math.floor(dOpen/36e5)%24)+'h '+ (Math.floor(dOpen/6e4)%60)+'m</b>. Online verification and ballot casting remain disabled.';
+    else if(now>=open&&now<end) st.innerHTML='🟢 <span style="color:var(--green)">POLLING HOURS: 6:00 AM to 6:00 PM EAT.</span> This portal does not cast online ballots.';
+    else st.innerHTML='🔴 <span style="color:var(--red)">SCHEDULED POLLING HOURS HAVE ENDED.</span> Results shown here are Form 34A submissions.';
+  }
+}
+setInterval(tick,1000); tick();
+
+// RESULTS
+async function renderResults(){
+  await renderHome();
+  let tally;
+  try{tally=await apiRequest('/api/public/tally');}
+  catch(error){
+    document.getElementById('leadingNote').textContent='Results unavailable: '+error.message;
+    return;
+  }
+  const forms=tally.forms||[];
+  const counts=tally.candidateTotals||{SIFUNA:0,RUTO:0};
+  const total=PRES.reduce((sum,p)=>sum+(Number(counts[p.id])||0),0);
+  document.getElementById('presTable').innerHTML='<table><tr><th>Candidate</th><th>Votes</th><th>%</th></tr>'+PRES.map(p=>'<tr><td><b>'+escapeHtml(p.name)+'</b><br><small>'+escapeHtml(p.party)+'</small></td><td>'+Number(counts[p.id]||0).toLocaleString()+'</td><td>'+(total?Math.round(counts[p.id]/total*100):0)+'%</td></tr>').join('')+'</table>';
+  const lead=[...PRES].sort((a,b)=>(counts[b.id]||0)-(counts[a.id]||0))[0];
+  document.getElementById('leadingNote').textContent=total
+    ?'Form 34A tally leader: '+lead.name+' ('+Number(counts[lead.id]||0).toLocaleString()+' valid votes). These are submitted returns, not official final results.'
+    :'No Form 34A returns have been submitted.';
+  if(charts.bar)charts.bar.destroy();
+  if(charts.pie)charts.pie.destroy();
+  charts.bar=new Chart(document.getElementById('chPres'),{type:'bar',data:{labels:PRES.map(p=>p.name.split(' ')[0]),datasets:[{data:PRES.map(p=>Number(counts[p.id])||0),backgroundColor:PRES.map(p=>p.color),borderRadius:8}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,precision:0}}}});
+  charts.pie=new Chart(document.getElementById('chPie'),{type:'doughnut',data:{labels:PRES.map(p=>p.name),datasets:[{data:PRES.map(p=>Number(counts[p.id])||0),backgroundColor:PRES.map(p=>p.color)}]},options:{plugins:{legend:{position:'bottom'}}}});
+  const counties=tally.counties||[];
+  document.getElementById('countyBars').innerHTML=counties.length
+    ?counties.map(county=>'<div style="margin-top:12px"><b>'+escapeHtml(county.county)+'</b> <span style="color:var(--muted)">'+county.forms+' Form 34A return(s) • '+Number(county.valid).toLocaleString()+' valid votes • '+Number(county.rejected).toLocaleString()+' rejected</span></div>').join('')
+    :'<p style="color:var(--muted)">No county Form 34A data yet.</p>';
+  const form34El=document.getElementById('form34Results');
+  if(form34El){
+    form34El.innerHTML=forms.length?forms.slice().reverse().map(f=>'<div class="candidate" style="cursor:default"><div><b>'+escapeHtml(f.station)+'</b><br><small style="color:var(--muted)">'+escapeHtml(f.centre||'—')+' • '+escapeHtml(f.county)+' • '+escapeHtml(f.constituency)+' • '+escapeHtml(f.ward)+' • Form: '+escapeHtml(f.serial)+'</small><br><b>'+Number(f.valid).toLocaleString()+'</b> valid votes • '+Number(f.rejected||0).toLocaleString()+' rejected votes • '+Number(f.registered).toLocaleString()+' registered • '+Number(f.issued).toLocaleString()+' issued</div></div>').join('')
+      :'<p style="color:var(--muted)">No polling-station Form 34A results published yet.</p>';
+  }
+}
+
+// CANDIDATES
+function renderCandidates(){
+  document.getElementById('candGrid').innerHTML=PRES.map(p=>'<div class="card"><div style="display:flex;gap:14px;align-items:center"><img class="candidate-photo" src="'+p.photo+'" alt="Photo of '+p.name+'"><div><h3 style="font-size:22px">'+p.name+'</h3><span class="party" style="background:'+p.color+'">'+p.party+'</span></div></div><p style="color:var(--muted);line-height:1.6">'+p.bio+'</p><button class="btn btn-ghost" disabled>Online voting disabled</button></div>').join('');
+}
+
+// ADMIN
+function setAdminPanelVisible(visible){
+  document.getElementById('adminLogin').style.display=visible?'none':'block';
+  document.getElementById('adminPanel').style.display=visible?'block':'none';
+  if(visible){
+    setupForm34A();
+    adminTab('voters',document.querySelector('.tabs button'));
+    renderHome();
+  }
+}
+async function checkAdminSession(){
+  const message=document.getElementById('adminMsg');
+  setAdminPanelVisible(false);
+  message.innerHTML='';
+  try{
+    const response=await fetch('/api/admin/session',{cache:'no-store',credentials:'same-origin'});
+    if(!response.ok)throw new Error('Authentication service returned HTTP '+response.status);
+    const session=await response.json();
+    setAdminPanelVisible(session.authenticated===true);
+  }catch(error){
+    console.error('Unable to verify admin session:',error);
+    message.innerHTML='<div class="alert err">The Worker API is unavailable. Start the local service with <code>npm.cmd run dev</code> and configure its secrets.</div>';
+  }
+}
+async function signInAdmin(){
+  const message=document.getElementById('adminMsg');
+  const button=document.getElementById('adminLoginButton');
+  button.disabled=true;
+  message.innerHTML='';
+  try{
+    const response=await fetch('/api/admin/login',{
+      method:'POST',
+      credentials:'same-origin',
+      cache:'no-store',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({password:document.getElementById('adminPass').value})
+    });
+    const result=await response.json();
+    if(response.status===401){
+      message.innerHTML='<div class="alert err">Invalid admin password.</div>';
+      return;
+    }
+    if(response.status===429){
+      message.innerHTML='<div class="alert err">Too many sign-in attempts. Try again later.</div>';
+      return;
+    }
+    if(!response.ok||result.authenticated!==true)throw new Error(result.error||'Sign-in failed.');
+    document.getElementById('adminPass').value='';
+    setAdminPanelVisible(true);
+  }catch(error){
+    console.error('Admin sign-in failed:',error);
+    message.innerHTML='<div class="alert err">'+escapeHtml(error.message)+' Check the local Worker secrets and try again.</div>';
+  }finally{
+    button.disabled=false;
+  }
+}
+async function adminLogout(){
+  const status=document.getElementById('adminLogoutStatus');
+  status.innerHTML='';
+  try{
+    const response=await fetch('/api/admin/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});
+    if(!response.ok)throw new Error('Sign-out returned HTTP '+response.status);
+    setAdminPanelVisible(false);
+    document.getElementById('adminPass').value='';
+  }catch(error){
+    console.error('Admin sign-out failed:',error);
+    status.innerHTML='<div class="alert err">Could not complete sign-out. Please retry.</div>';
+  }
+}
+let currentAdminTab='voters';
+async function adminTab(t,btn){
+  if(t) currentAdminTab=t;
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on')); if(btn)btn.classList.add('on');
+  const w=document.getElementById('adminTableWrap');
+  const voterTools=document.getElementById('adminVoterTools');
+  const formPanel=document.getElementById('form34AdminPanel');
+  const showingForms=currentAdminTab==='forms';
+  voterTools.style.display=showingForms?'none':'block';
+  formPanel.style.display=showingForms?'block':'none';
+  try{
+    const summary=await apiRequest('/api/admin/summary');
+    document.getElementById('aVoters').textContent=summary.registrations||0;
+    document.getElementById('aPending').textContent=summary.pendingRegistrations||0;
+    document.getElementById('aForms').textContent=summary.formCount||0;
+    if(showingForms){await renderForm34AList();return;}
+    if(currentAdminTab==='log'){
+      const result=await apiRequest('/api/admin/audit');
+      w.innerHTML=result.events.length?result.events.map(event=>'<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><b>'+escapeHtml(event.event)+'</b> <span style="color:var(--muted)">'+escapeHtml(new Date(event.createdAt).toLocaleString())+'</span></div>').join(''):'No audit events yet.';
+      return;
+    }
+    const result=await apiRequest('/api/admin/voters');
+    const query=(document.getElementById('adminSearch')?.value||'').trim().toLowerCase();
+    const voters=(result.voters||[]).filter(v=>!query||[v.name,v.phone,v.county,v.constituency,v.ward,v.centre].join(' ').toLowerCase().includes(query));
+    if(!voters.length){w.innerHTML='<div class="alert info">No pending registrations match this search.</div>';return;}
+    w.innerHTML='<div class="alert info">Registration records are pending. National ID hashes are not shown; no verification or manual approval is enabled.</div><table><tr><th>Applicant</th><th>Contact</th><th>Polling location</th><th>Status</th><th>Submitted</th></tr>'+voters.map(v=>'<tr><td><b>'+escapeHtml(v.name)+'</b><br><small>'+escapeHtml(v.dateOfBirth)+'</small></td><td>'+escapeHtml(v.phone)+'</td><td>'+escapeHtml(v.centre)+'<br><small>'+escapeHtml(v.ward)+' • '+escapeHtml(v.constituency)+' • '+escapeHtml(v.county)+'</small></td><td><b>'+escapeHtml(v.status)+'</b></td><td>'+escapeHtml(new Date(v.submittedAt).toLocaleString())+'</td></tr>').join('')+'</table>';
+  }catch(error){
+    if(error.status===401){
+      setAdminPanelVisible(false);
+      document.getElementById('adminMsg').innerHTML='<div class="alert err">Your admin session expired. Sign in again.</div>';
+    }
+    w.innerHTML='<div class="alert err">'+escapeHtml(error.message)+'</div>';
+  }
+}
+renderHome();
+initKenyaMap();
+</script>
+</body>
+</html>

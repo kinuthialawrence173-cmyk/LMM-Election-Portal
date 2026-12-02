@@ -1,0 +1,16 @@
+/package.json
+/package-lock.json
+/README.md
+/wrangler.jsonc
+/.assetsignore
+/.dev.vars
+/.dev.vars.*
+/.env
+/.env.*
+/.gitignore
+/.wrangler/**
+/node_modules/**
+/migrations/**
+/scripts/**
+/src/**
+/tests/**
